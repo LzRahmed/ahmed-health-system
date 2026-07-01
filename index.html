@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ahmed Zaher — Transformation System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --surface3: #22222f;
+    --border: #2a2a3a;
+    --text: #e8e8f0;
+    --muted: #6b6b88;
+    --accent: #ff6b35;
+    --accent2: #4ecdc4;
+    --accent3: #a78bfa;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --fat: #ef4444;
+    --muscle: #4ecdc4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center; gap: 4px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-brand {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px; color: var(--accent);
+    white-space: nowrap; margin-right: 16px;
+    padding: 16px 0;
+    flex-shrink: 0;
+  }
+  .nav-tab {
+    padding: 16px 14px;
+    font-size: 13px; font-weight: 500;
+    color: var(--muted);
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ─── PAGES ─── */
+  .page { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); margin-bottom: 16px;
+  }
+
+  /* ─── STATS GRID ─── */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 14px;
+    position: relative; overflow: hidden;
+  }
+  .stat-box::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 100%;
+  }
+  .stat-box.red::before { background: var(--danger); }
+  .stat-box.green::before { background: var(--success); }
+  .stat-box.blue::before { background: var(--accent2); }
+  .stat-box.purple::before { background: var(--accent3); }
+  .stat-box.orange::before { background: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .stat-val { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ─── PROGRESS BAR ─── */
+  .prog-wrap { margin-bottom: 14px; }
+  .prog-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px; }
+  .prog-bar { height: 8px; background: var(--surface3); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width 0.8s ease; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    padding: 10px 20px; border: none; border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #ff8555; transform: translateY(-1px); }
+  .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface3); }
+  .btn-success { background: var(--success); color: white; }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+  /* ─── WEEK SELECTOR ─── */
+  .week-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .week-tab {
+    padding: 8px 16px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .week-tab.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* ─── MEAL CARD ─── */
+  .meal-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; margin-bottom: 10px;
+  }
+  .meal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .meal-name { font-weight: 600; font-size: 14px; }
+  .meal-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; background: var(--surface3);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 8px; color: var(--accent);
+  }
+  .meal-items { font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .macro-row { display: flex; gap: 12px; margin-top: 8px; }
+  .macro-chip {
+    font-size: 11px; padding: 2px 8px; border-radius: 99px;
+    font-weight: 600;
+  }
+  .macro-chip.p { background: rgba(78,205,196,0.15); color: var(--accent2); }
+  .macro-chip.c { background: rgba(245,158,11,0.15); color: var(--warning); }
+  .macro-chip.f { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  /* ─── WORKOUT ─── */
+  .day-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; margin-bottom: 10px;
+  }
+  .day-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .day-label { font-weight: 700; font-size: 15px; }
+  .day-type {
+    font-size: 11px; padding: 3px 10px;
+    border-radius: 99px; font-weight: 600;
+  }
+  .day-type.strength { background: rgba(167,139,250,0.15); color: var(--accent3); }
+  .day-type.cardio { background: rgba(255,107,53,0.15); color: var(--accent); }
+  .day-type.rest { background: rgba(107,107,136,0.15); color: var(--muted); }
+  .day-type.active { background: rgba(34,197,94,0.15); color: var(--success); }
+  .exercise-list { font-size: 13px; color: var(--muted); }
+  .exercise-list li { padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .exercise-list li:last-child { border-bottom: none; }
+  .exercise-list li span { color: var(--text); font-weight: 500; }
+
+  /* ─── TRACKER ─── */
+  .tracker-day {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; margin-bottom: 10px;
+  }
+  .tracker-day-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .tracker-date { font-weight: 700; font-size: 14px; }
+  .score-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px; font-weight: 700;
+  }
+  .check-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .check-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; cursor: pointer;
+    padding: 8px; border-radius: 6px;
+    background: var(--surface3); border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .check-item.checked { background: rgba(34,197,94,0.1); border-color: var(--success); color: var(--success); }
+  .check-item input { display: none; }
+  .check-box {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+  }
+  .check-item.checked .check-box { border-color: var(--success); background: var(--success); color: white; }
+  .water-tracker { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .water-cup {
+    width: 32px; height: 32px; border-radius: 6px;
+    border: 2px solid var(--border); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: all 0.15s;
+    background: var(--surface3);
+  }
+  .water-cup.filled { border-color: var(--accent2); background: rgba(78,205,196,0.2); }
+  .weight-input-wrap { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .weight-input {
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    color: var(--text); font-family: 'Space Mono', monospace;
+    font-size: 16px; width: 110px;
+    outline: none;
+  }
+  .weight-input:focus { border-color: var(--accent); }
+  .weight-unit { color: var(--muted); font-size: 13px; }
+
+  /* ─── WEIGHT CHART ─── */
+  .chart-wrap { position: relative; overflow-x: auto; }
+  .chart-svg { min-width: 600px; }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    margin-bottom: 20px;
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(255,107,53,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: var(--accent);
+    letter-spacing: 2px; margin-bottom: 6px;
+  }
+  .hero-title { font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+  .hero-sub { font-size: 14px; color: var(--muted); }
+  .inbody-score {
+    position: absolute; right: 28px; top: 28px;
+    text-align: center; z-index: 1;
+  }
+  .score-ring {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 4px solid var(--warning);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: var(--surface2);
+  }
+  .score-ring .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px; font-weight: 700; color: var(--warning);
+    line-height: 1;
+  }
+  .score-ring .lbl { font-size: 9px; color: var(--muted); }
+
+  /* ─── TIMELINE ─── */
+  .timeline-item {
+    display: flex; gap: 16px; padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .timeline-content .t-label { font-weight: 600; font-size: 14px; }
+  .timeline-content .t-sub { font-size: 12px; color: var(--muted); }
+
+  /* ─── INFO ALERT ─── */
+  .alert {
+    border-radius: 10px; padding: 14px 16px;
+    margin-bottom: 16px; font-size: 13px;
+    border-left: 3px solid;
+  }
+  .alert.info { background: rgba(78,205,196,0.08); border-color: var(--accent2); color: var(--accent2); }
+  .alert.warn { background: rgba(245,158,11,0.08); border-color: var(--warning); color: var(--warning); }
+  .alert.tip { background: rgba(167,139,250,0.08); border-color: var(--accent3); color: var(--accent3); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .page { padding: 16px; }
+    .hero-title { font-size: 20px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .check-row { grid-template-columns: 1fr; }
+    .inbody-score { position: static; margin-top: 16px; display: inline-block; }
+  }
+
+  /* ─── TODAY HIGHLIGHT ─── */
+  .today-card {
+    background: linear-gradient(135deg, rgba(255,107,53,0.08), rgba(78,205,196,0.05));
+    border: 1px solid rgba(255,107,53,0.3);
+    border-radius: 12px; padding: 20px; margin-bottom: 16px;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 99px; margin-right: 4px;
+  }
+  .tag-orange { background: rgba(255,107,53,0.15); color: var(--accent); }
+  .tag-green { background: rgba(34,197,94,0.15); color: var(--success); }
+  .tag-red { background: rgba(239,68,68,0.15); color: var(--danger); }
+
+  .section-title {
+    font-size: 18px; font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+  /* Smooth scroll */
+  html { scroll-behavior: smooth; }
+
+  .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .toggle-details { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 8px; display: inline-block; }
+  .details-content { display: none; margin-top: 10px; }
+  .details-content.open { display: block; }
+
+  /* ─── VIDEO LINK ─── */
+  .vid-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    margin-top: 6px;
+    font-size: 11px; font-weight: 600;
+    color: #ff0000;
+    background: rgba(255,0,0,0.08);
+    border: 1px solid rgba(255,0,0,0.2);
+    border-radius: 6px;
+    padding: 3px 10px;
+    text-decoration: none;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .vid-link:hover {
+    background: rgba(255,0,0,0.18);
+    border-color: rgba(255,0,0,0.5);
+    transform: translateY(-1px);
+  }
+  .exercise-list li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+
+  /* ─── AI COACH CHAT ─── */
+  .coach-msg {
+    max-width: 85%; padding: 10px 14px;
+    border-radius: 14px; font-size: 13px; line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .coach-msg-bot {
+    background: var(--surface2); border: 1px solid var(--border);
+    align-self: flex-start; border-bottom-left-radius: 4px;
+  }
+  .coach-msg-user {
+    background: var(--accent); color: white;
+    align-self: flex-end; border-bottom-right-radius: 4px;
+  }
+  .coach-msg-loading {
+    background: var(--surface2); border: 1px solid var(--border);
+    align-self: flex-start; border-bottom-left-radius: 4px;
+    display: flex; gap: 4px; padding: 14px;
+  }
+  .coach-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted);
+    animation: coachPulse 1.4s infinite ease-in-out;
+  }
+  .coach-dot:nth-child(2) { animation-delay: 0.2s; }
+  .coach-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes coachPulse {
+    0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+    30% { opacity: 1; transform: scale(1); }
+  }
+  .coach-log-tag {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    background: rgba(34,197,94,0.15); color: var(--success);
+    padding: 2px 8px; border-radius: 99px; margin-bottom: 6px;
+  }
+
+  /* ─── KEY SETUP MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; max-width: 420px; width: 100%;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+  .modal-input {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; color: var(--text); font-size: 13px;
+    font-family: 'Space Mono', monospace; outline: none;
+    margin-bottom: 12px;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-steps { font-size: 12px; color: var(--muted); line-height: 2; margin-bottom: 16px; }
+  .modal-steps a { color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<!-- KEY SETUP MODAL -->
+<div id="key-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-title">🔑 Set Up AI Coach</div>
+    <div class="modal-sub">The AI Coach uses OpenRouter — it's free, works in Egypt, and takes 1 minute to set up.</div>
+    <div class="modal-steps">
+      <strong>Get your free API key:</strong><br>
+      1. Go to <a href="https://openrouter.ai" target="_blank">openrouter.ai</a><br>
+      2. Click <strong>Sign In</strong> → use Google<br>
+      3. Go to <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a><br>
+      4. Click <strong>"Create Key"</strong> → copy it<br>
+      5. Paste it below — you get free credits on signup
+    </div>
+    <input class="modal-input" id="gemini-key-input" type="password" placeholder="Paste your OpenRouter API key here (sk-or-...)" />
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="submitGeminiKey()">Save & Start Chatting</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('key-modal').style.display='none'">Cancel</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:12px;">🔒 Your key is saved only on your device. Never shared.</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-brand">⚡ AHMED.SYS</span>
+  <span class="nav-tab active" onclick="showPage('overview')">Overview</span>
+  <span class="nav-tab" onclick="showPage('diet')">Diet Plan</span>
+  <span class="nav-tab" onclick="showPage('training')">Training</span>
+  <span class="nav-tab" onclick="showPage('tracker')">Daily Tracker</span>
+  <span class="nav-tab" onclick="showPage('weight')">Weight Chart</span>
+  <span class="nav-tab" onclick="showPage('coach')">🤖 AI Coach</span>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE: OVERVIEW -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page active" id="page-overview">
+
+  <div class="hero">
+    <div class="hero-name">INBODY ANALYSIS — 26 JUNE 2026</div>
+    <div class="hero-title">Ahmed Zaher<br>Transformation Plan</div>
+    <div class="hero-sub" style="margin-top:8px;">19 yrs · 174 cm · First I Gym, 24H</div>
+    <div class="inbody-score">
+      <div class="score-ring">
+        <span class="num">59</span>
+        <span class="lbl">/100</span>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px;">InBody Score</div>
+    </div>
+  </div>
+
+  <!-- Current Stats -->
+  <div class="card-title" style="padding-left:4px;">📊 Current Body Composition</div>
+  <div class="stats-grid">
+    <div class="stat-box red">
+      <div class="stat-label">Weight</div>
+      <div class="stat-val">97.8<span style="font-size:14px;">kg</span></div>
+      <div class="stat-sub">Target: 72.2 kg</div>
+    </div>
+    <div class="stat-box blue">
+      <div class="stat-label">Muscle Mass (SMM)</div>
+      <div class="stat-val">35.1<span style="font-size:14px;">kg</span></div>
+      <div class="stat-sub">✓ Normal</div>
+    </div>
+    <div class="stat-box red">
+      <div class="stat-label">Body Fat</div>
+      <div class="stat-val">36.4<span style="font-size:14px;">kg</span></div>
+      <div class="stat-sub">37.2% — Excessive</div>
+    </div>
+    <div class="stat-box purple">
+      <div class="stat-label">BMR</div>
+      <div class="stat-val">1696<span style="font-size:14px;">kcal</span></div>
+      <div class="stat-sub">Daily base burn</div>
+    </div>
+    <div class="stat-box red">
+      <div class="stat-label">BMI</div>
+      <div class="stat-val">32.3</div>
+      <div class="stat-sub">Slightly Over</div>
+    </div>
+    <div class="stat-box orange">
+      <div class="stat-label">Visceral Fat</div>
+      <div class="stat-val">15</div>
+      <div class="stat-sub">Target: below 9</div>
+    </div>
+  </div>
+
+  <!-- Gap Analysis -->
+  <div class="card">
+    <div class="card-title">📉 What Needs to Change</div>
+    <div class="prog-wrap">
+      <div class="prog-label">
+        <span>Fat to Lose</span>
+        <span style="color:var(--danger);">36.4 kg → ~12 kg (target)</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%;background:var(--danger);" id="fat-prog"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label">
+        <span>Weight to Lose</span>
+        <span style="color:var(--warning);">97.8 kg → 72.2 kg</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%;background:var(--warning);" id="weight-prog"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label">
+        <span>InBody Score</span>
+        <span style="color:var(--success);">59 → 80+ (target)</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%;background:var(--success);" id="score-prog"></div></div>
+    </div>
+  </div>
+
+  <!-- Targets -->
+  <div class="card-title" style="padding-left:4px;">🎯 Month 1 Targets (July 2026)</div>
+  <div class="stats-grid">
+    <div class="stat-box orange">
+      <div class="stat-label">Weight Target</div>
+      <div class="stat-val">93<span style="font-size:14px;">kg</span></div>
+      <div class="stat-sub">Lose ~4.8 kg this month</div>
+    </div>
+    <div class="stat-box red">
+      <div class="stat-label">Fat Target</div>
+      <div class="stat-val">32<span style="font-size:14px;">kg</span></div>
+      <div class="stat-sub">Lose ~4.4 kg fat</div>
+    </div>
+    <div class="stat-box blue">
+      <div class="stat-label">Muscle Target</div>
+      <div class="stat-val">35.5<span style="font-size:14px;">kg</span></div>
+      <div class="stat-sub">Maintain + slight gain</div>
+    </div>
+    <div class="stat-box green">
+      <div class="stat-label">Daily Calories</div>
+      <div class="stat-val">1800<span style="font-size:14px;">kcal</span></div>
+      <div class="stat-sub">500 kcal deficit</div>
+    </div>
+    <div class="stat-box purple">
+      <div class="stat-label">Daily Protein</div>
+      <div class="stat-val">160<span style="font-size:14px;">g</span></div>
+      <div class="stat-sub">Preserve muscle mass</div>
+    </div>
+    <div class="stat-box blue">
+      <div class="stat-label">Daily Water</div>
+      <div class="stat-val">3.5<span style="font-size:14px;">L</span></div>
+      <div class="stat-sub">14 cups of 250ml</div>
+    </div>
+  </div>
+
+  <!-- Roadmap -->
+  <div class="card">
+    <div class="card-title">🗺️ 6-Month Transformation Roadmap</div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--accent);"></div>
+      <div class="timeline-content">
+        <div class="t-label">Month 1 — Jul 2026 <span class="tag tag-orange">NOW</span></div>
+        <div class="t-sub">Target: 93 kg | Focus: Adapt, build habit, cut calories, 3x cardio + 3x weights</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--warning);"></div>
+      <div class="timeline-content">
+        <div class="t-label">Month 2 — Aug 2026</div>
+        <div class="t-sub">Target: 88 kg | Increase workout intensity, add HIIT sessions</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--accent2);"></div>
+      <div class="timeline-content">
+        <div class="t-label">Month 3 — Sep 2026</div>
+        <div class="t-sub">Target: 84 kg | Refeed week, 2nd InBody check, adjust macros</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--accent3);"></div>
+      <div class="timeline-content">
+        <div class="t-label">Month 4–5 — Oct–Nov</div>
+        <div class="t-sub">Target: 78 kg | Maintain strength, progressive overload</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--success);"></div>
+      <div class="timeline-content">
+        <div class="t-label">Month 6 — Dec 2026 🏆</div>
+        <div class="t-sub">Target: 72 kg | InBody score 80+, visceral fat below 9</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules -->
+  <div class="alert tip">💡 <strong>Golden Rule:</strong> Weigh yourself every morning, same time, before eating. Log it in the Weight Chart tab. Accuracy compounds over 30 days.</div>
+  <div class="alert warn">⚡ <strong>Age 19 Advantage:</strong> At 19, your metabolism and recovery are at their peak. You can push harder, recover faster, and build muscle while losing fat simultaneously. High protein (160g/day) + progressive overload is your superpower.</div>
+  <div class="alert info">💧 <strong>Visceral Fat 15:</strong> This is the most dangerous metric. Visceral fat (around organs) drops fastest with calorie deficit + cardio. Your number should halve in 3 months.</div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE: DIET -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page" id="page-diet">
+
+  <div class="section-title">🥗 Monthly Diet Plan</div>
+  <div class="section-sub">1800 kcal/day · 160g protein · Repeating weekly structure</div>
+
+  <div class="alert info">📌 Total daily: <strong>1800 kcal | P: 160g | C: 150g | F: 55g</strong> — 500 kcal below your maintenance (2300 kcal with activity)</div>
+
+  <!-- Week tabs -->
+  <div class="week-tabs">
+    <div class="week-tab active" onclick="showWeek(1, this)">Week 1</div>
+    <div class="week-tab" onclick="showWeek(2, this)">Week 2</div>
+    <div class="week-tab" onclick="showWeek(3, this)">Week 3</div>
+    <div class="week-tab" onclick="showWeek(4, this)">Week 4</div>
+  </div>
+
+  <!-- WEEK 1 -->
+  <div id="diet-week-1">
+    <div class="card">
+      <div class="card-title">Mon · Wed · Fri — Training Days (1850 kcal)</div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <span class="meal-name">🌅 Breakfast (7:00–8:00 AM)</span>
+          <span class="meal-badge">450 kcal</span>
+        </div>
+        <div class="meal-items">
+          • 4 egg whites + 2 whole eggs scrambled with spinach<br>
+          • 2 slices whole wheat toast (عيش بني)<br>
+          • 1 tbsp peanut butter (on toast)<br>
+          • Black coffee or green tea (no sugar)
+        </div>
+        <div class="macro-row">
+          <span class="macro-chip p">P: 38g</span>
+          <span class="macro-chip c">C: 30g</span>
+          <span class="macro-chip f">F: 18g</span>
+        </div>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <span class="meal-name">🍎 Snack 1 (10:30 AM)</span>
+          <span class="meal-badge">200 kcal</span>
+        </div>
+        <div class="meal-items">
+          • 200g low-fat Greek yogurt (لبن زبادي قليل الدسم)<br>
+          • 1 medium apple<br>
+          • 10 almonds
+        </div>
+        <div class="macro-row">
+          <span class="macro-chip p">P: 18g</span>
+          <span class="macro-chip c">C: 22g</span>
+          <span class="macro-chip f">F: 6g</span>
+        </div>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <span class="meal-name">☀️ Lunch (1:00–2:00 PM)</span>
+          <span class="meal-badge">550 kcal</span>
+        </div>
+        <div class="meal-items">
+          • 200g grilled chicken breast (فراخ مشوية) — no skin<br>
+          • 1 cup brown rice (أرز بني) cooked<br>
+          • Large salad: cucumber, tomato, lettuce, lemon, olive oil (1 tsp)<br>
+          • 1 cup lentil soup (عدس) — optional
+        </div>
+        <div class="macro-row">
+          <span class="macro-chip p">P: 52g</span>
+          <span class="macro-chip c">C: 55g</span>
+          <span class="macro-chip f">F: 12g</span>
+        </div>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <span class="meal-name">💪 Pre-Workout (4:30 PM)</span>
+          <span class="meal-badge">200 kcal</span>
+        </div>
+        <div class="meal-items">
+          • 1 banana<br>
+          • 1 scoop whey protein in water (or 200g cottage cheese)<br>
+          • Black coffee (30 min before gym)
+        </div>
+        <div class="macro-row">
+          <span class="macro-chip p">P: 28g</span>
+          <span class="macro-chip c">C: 28g</span>
+          <span class="macro-chip f">F: 2g</span>
+        </div>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <span class="meal-name">🌙 Dinner (8:00–9:00 PM)</span>
+          <span class="meal-badge">450 kcal</span>
+        </div>
+        <div class="meal-items">
+          • 180g grilled fish (سمك مشوي) — tilapia, bass, or tuna<br>
+          • 2 cups steamed vegetables (broccoli, zucchini, carrots)<br>
+          • 1 medium sweet potato (بطاطا حلوة) — 150g<br>
+          • Lemon + herbs, no heavy sauces
+        </div>
+        <div class="macro-row">
+          <span class="macro-chip p">P: 38g</span>
+          <span class="macro-chip c">C: 40g</span>
+          <span class="macro-chip f">F: 10g</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tue · Thu — Moderate Days (1750 kcal)</div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">🌅 Breakfast</span><span class="meal-badge">400 kcal</span></div>
+        <div class="meal-items">• 3 egg whites + 1 whole egg omelette with veggies<br>• 1 slice whole wheat toast<br>• 1 small can tuna (فلة تونة) in water<br>• Green tea</div>
+        <div class="macro-row"><span class="macro-chip p">P: 42g</span><span class="macro-chip c">C: 15g</span><span class="macro-chip f">F: 10g</span></div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">☀️ Lunch</span><span class="meal-badge">500 kcal</span></div>
+        <div class="meal-items">• 200g lean beef (لحمة بقري قليلة الدهن) grilled<br>• 1 cup bulgur (برغل) or quinoa<br>• Large vegetable salad with lemon<br>• 1 tbsp tahini (طحينة)</div>
+        <div class="macro-row"><span class="macro-chip p">P: 46g</span><span class="macro-chip c">C: 50g</span><span class="macro-chip f">F: 14g</span></div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">🌙 Dinner</span><span class="meal-badge">400 kcal</span></div>
+        <div class="meal-items">• 200g grilled chicken<br>• Large green salad<br>• 1 cup vegetable soup<br>• 1 orange</div>
+        <div class="macro-row"><span class="macro-chip p">P: 42g</span><span class="macro-chip c">C: 30g</span><span class="macro-chip f">F: 8g</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sat · Sun — Rest Days (1650 kcal)</div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">🌅 Breakfast</span><span class="meal-badge">380 kcal</span></div>
+        <div class="meal-items">• 4 egg whites boiled<br>• 1 slice toast + 1 tbsp peanut butter<br>• 1 cup skimmed milk or soy milk<br>• 1 small fruit (التفاح أو البرتقال)</div>
+        <div class="macro-row"><span class="macro-chip p">P: 32g</span><span class="macro-chip c">C: 32g</span><span class="macro-chip f">F: 10g</span></div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">☀️ Lunch</span><span class="meal-badge">480 kcal</span></div>
+        <div class="meal-items">• Grilled chicken 180g<br>• 1 cup vegetable soup (شوربة خضار)<br>• Large salad<br>• 2 small pieces pita bread (عيش بلدي صغير)</div>
+        <div class="macro-row"><span class="macro-chip p">P: 40g</span><span class="macro-chip c">C: 45g</span><span class="macro-chip f">F: 10g</span></div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">🌙 Dinner</span><span class="meal-badge">380 kcal</span></div>
+        <div class="meal-items">• 150g tuna (كان تونة) or grilled shrimp<br>• 2 cups steamed vegetables<br>• 1 tbsp olive oil on veggies<br>• 200g Greek yogurt</div>
+        <div class="macro-row"><span class="macro-chip p">P: 42g</span><span class="macro-chip c">C: 20g</span><span class="macro-chip f">F: 12g</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 2 -->
+  <div id="diet-week-2" style="display:none;">
+    <div class="card">
+      <div class="card-title">Week 2 — Same Structure, Different Foods</div>
+      <div class="alert tip" style="margin-bottom:12px;">Week 2 keeps the same calorie targets but rotates proteins to prevent boredom.</div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">🌅 Breakfast Options (rotate daily)</span><span class="meal-badge">420–450 kcal</span></div>
+        <div class="meal-items">
+          <strong>Option A:</strong> Ful medammes (فول مدمس) 1 cup + 2 eggs boiled + tomato + green tea<br>
+          <strong>Option B:</strong> Oatmeal (شوفان) 80g + protein shake + berries<br>
+          <strong>Option C:</strong> 4 eggs scrambled + low fat cheese (جبنة قريش) 100g + 1 toast
+        </div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">☀️ Lunch Options</span><span class="meal-badge">500–550 kcal</span></div>
+        <div class="meal-items">
+          <strong>Option A:</strong> كفتة بقري مشوية 200g + فريكة 1 cup + salad<br>
+          <strong>Option B:</strong> سمك بلطي 250g grilled + أرز أبيض 1 cup + lemon<br>
+          <strong>Option C:</strong> فراخ مشوية 200g + pasta (whole wheat) 80g dry + tomato sauce (no cream)
+        </div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">🌙 Dinner Options</span><span class="meal-badge">380–420 kcal</span></div>
+        <div class="meal-items">
+          <strong>Option A:</strong> Grilled salmon 150g + broccoli 2 cups + 1 sweet potato<br>
+          <strong>Option B:</strong> Turkey breast 180g + large salad + 1 small fruit<br>
+          <strong>Option C:</strong> 3 egg omelette + lots of veggies + 1 cup lentil soup
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 3 -->
+  <div id="diet-week-3" style="display:none;">
+    <div class="card">
+      <div class="card-title">Week 3 — Metabolism Boost Week</div>
+      <div class="alert warn" style="margin-bottom:12px;">⚡ Week 3: Slightly increase carbs on training days to 1950 kcal — this prevents plateau. Cut back on rest days to 1550 kcal.</div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">Training Day (Mon/Wed/Fri) — 1950 kcal</span><span class="meal-badge">+150 kcal vs Week 1</span></div>
+        <div class="meal-items">
+          Same as Week 1, but add:<br>
+          • Extra 50g brown rice at lunch<br>
+          • Extra fruit (banana or mango) as afternoon snack<br>
+          • Pre-workout: + 1 rice cake with peanut butter
+        </div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">Rest Day — 1550 kcal</span><span class="meal-badge">Lower Carb Day</span></div>
+        <div class="meal-items">
+          • Remove all grains from dinner<br>
+          • Double vegetables instead<br>
+          • Keep protein high (160g)<br>
+          • Focus on fats: avocado, olive oil, nuts
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK 4 -->
+  <div id="diet-week-4" style="display:none;">
+    <div class="card">
+      <div class="card-title">Week 4 — Assessment & Recharge</div>
+      <div class="alert info" style="margin-bottom:12px;">📋 Week 4: Take another InBody reading if possible. Recharge week — calories go to 2000 on 2 days to reset hormones.</div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">Refeed Days (Wed + Sat) — 2000 kcal</span><span class="meal-badge">Strategic Refeed</span></div>
+        <div class="meal-items">
+          • Add 1 extra meal or larger portions<br>
+          • Emphasize carbs (rice, pasta, sweet potato, fruit)<br>
+          • Keep fat moderate<br>
+          • This resets leptin and prevents metabolic slowdown — scientifically backed
+        </div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">Normal Days — 1800 kcal</span><span class="meal-badge">Standard Protocol</span></div>
+        <div class="meal-items">
+          Continue Week 1/2 structure normally on other 5 days
+        </div>
+      </div>
+      <div class="meal-block">
+        <div class="meal-header"><span class="meal-name">🏆 End of Month 1 Review</span><span class="meal-badge">Milestone</span></div>
+        <div class="meal-items">
+          • Weigh yourself morning of Day 30<br>
+          • Compare to starting 97.8 kg<br>
+          • Target: 93 kg or below<br>
+          • Adjust plan for Month 2 based on results
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Foods to Avoid -->
+  <div class="card">
+    <div class="card-title">🚫 Foods to Avoid (Month 1 — Strict)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;">
+      <div>
+        <div style="color:var(--danger);font-weight:600;margin-bottom:8px;">❌ Completely Avoid</div>
+        <div style="color:var(--muted);line-height:2;">
+          Sugar & sweets (حلويات)<br>
+          Fried food (مقلي)<br>
+          White bread (عيش أبيض)<br>
+          Soft drinks (مشروبات غازية)<br>
+          Juice (even natural)<br>
+          Alcohol<br>
+          Fast food
+        </div>
+      </div>
+      <div>
+        <div style="color:var(--warning);font-weight:600;margin-bottom:8px;">⚠️ Limit (once/week max)</div>
+        <div style="color:var(--muted);line-height:2;">
+          White rice (أرز أبيض)<br>
+          Regular pasta<br>
+          Potatoes (بطاطس)<br>
+          Full-fat dairy<br>
+          Red meat (once/week OK)<br>
+          Honey / dates<br>
+          Any oils > 2 tbsp/day
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supplements -->
+  <div class="card">
+    <div class="card-title">💊 Recommended Supplements</div>
+    <div style="font-size:13px;">
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent2);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Whey Protein — 1–2 scoops/day</div>
+          <div class="t-sub">Post-workout + between meals. Helps hit 160g protein goal easily. (Optional if eating enough chicken/fish/eggs)</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent3);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Omega-3 Fish Oil — 2g/day</div>
+          <div class="t-sub">Anti-inflammatory, helps fat metabolism, essential at age 53</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--warning);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Vitamin D3 — 2000 IU/day</div>
+          <div class="t-sub">Most Egyptians are deficient. Boosts testosterone, energy, and fat loss</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--success);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Magnesium — 200–400mg before bed</div>
+          <div class="t-sub">Improves sleep quality, muscle recovery, reduces cortisol</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE: TRAINING -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page" id="page-training">
+
+  <div class="section-title">💪 4-Week Training Program</div>
+  <div class="section-sub">6 days/week · First I Gym · Built for fat loss + muscle preservation at 53</div>
+
+  <div class="alert tip">🔥 At age 19: You have peak testosterone and growth hormone. Take advantage — push hard on compound lifts, eat enough protein, and sleep 8 hours. You can build muscle and lose fat at the same time (body recomposition). Rest 60–90 sec between sets.</div>
+
+  <div class="week-tabs">
+    <div class="week-tab active" onclick="showTrainingWeek(1, this)">Week 1</div>
+    <div class="week-tab" onclick="showTrainingWeek(2, this)">Week 2</div>
+    <div class="week-tab" onclick="showTrainingWeek(3, this)">Week 3</div>
+    <div class="week-tab" onclick="showTrainingWeek(4, this)">Week 4</div>
+  </div>
+
+  <div id="training-week-1">
+
+    <!-- MONDAY -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-label">Monday — Chest + Triceps</div>
+        <div class="day-type strength">Strength</div>
+      </div>
+      <ul class="exercise-list">
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Incline DB Press</span>
+            <span style="color:var(--muted);font-size:12px;">4 sets × 10–12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=8iPEnn-ltC8" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Cable Chest Fly</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12–15 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=Iwe6AmxVf7o" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Machine Chest Press</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=xUm0BiZCWlQ" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Tricep Pushdown (Cable)</span>
+            <span style="color:var(--muted);font-size:12px;">4 sets × 12–15 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=2-LAMcpzODU" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Overhead Tricep Extension</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=YbX7Wd8jQ-Q" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li style="color:var(--accent2);">
+          <span>Finish: 20 min moderate cardio</span> (treadmill 6 km/h or bike)
+        </li>
+      </ul>
+    </div>
+
+    <!-- TUESDAY -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-label">Tuesday — Cardio + Core</div>
+        <div class="day-type cardio">Cardio</div>
+      </div>
+      <ul class="exercise-list">
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Treadmill Incline Walk</span>
+            <span style="color:var(--muted);font-size:12px;">30 min · incline 8–10% · 5.5 km/h</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=5M4TcGGnZFs" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Stationary Bike</span>
+            <span style="color:var(--muted);font-size:12px;">15 min moderate</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=6JCfKNKsYNs" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Plank</span>
+            <span style="color:var(--muted);font-size:12px;">3 × 45 seconds</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=pSHjTRCQxIw" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Dead Bug</span>
+            <span style="color:var(--muted);font-size:12px;">3 × 10 reps each side</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=4XLEnwUr1d8" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Bird Dog</span>
+            <span style="color:var(--muted);font-size:12px;">3 × 10 reps each side</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=wiFNA3sqjCA" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Cable Crunches</span>
+            <span style="color:var(--muted);font-size:12px;">3 × 15 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=AV5PmX8LEFk" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li style="color:var(--muted);"><span>Total session: ~55 min</span></li>
+      </ul>
+    </div>
+
+    <!-- WEDNESDAY -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-label">Wednesday — Back + Biceps</div>
+        <div class="day-type strength">Strength</div>
+      </div>
+      <ul class="exercise-list">
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Lat Pulldown</span>
+            <span style="color:var(--muted);font-size:12px;">4 sets × 10–12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=CAwf7n6Luuc" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Seated Cable Row</span>
+            <span style="color:var(--muted);font-size:12px;">4 sets × 10–12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=GZbfZ033f74" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Machine Row</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=xQNrFHEMhI4" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Face Pulls (Cable)</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 15 reps — shoulder health</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=eIq5CB9JfKE" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>DB Bicep Curl</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=ykJmrZ5v0Oo" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Hammer Curl</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=zC3nLlEvin4" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li style="color:var(--accent2);"><span>Finish: 20 min cardio</span></li>
+      </ul>
+    </div>
+
+    <!-- THURSDAY -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-label">Thursday — HIIT Cardio</div>
+        <div class="day-type cardio">Cardio</div>
+      </div>
+      <ul class="exercise-list">
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Warm-up: 5 min treadmill walk</span>
+          </div>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>HIIT Treadmill</span>
+            <span style="color:var(--muted);font-size:12px;">30 sec sprint → 90 sec walk × 8 rounds</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=FDwpEdxZ4H4" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li><span>Rest 3 min</span></li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Stationary Bike HIIT</span>
+            <span style="color:var(--muted);font-size:12px;">30 sec fast → 60 sec slow × 6 rounds</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=kZEAlGqP09s" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Cool Down Stretching</span>
+            <span style="color:var(--muted);font-size:12px;">5 min walk + stretch</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=qULTwquOuT4" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li style="color:var(--success);"><span>✅ Note:</span> At 19, your heart can handle higher intensity. Push to 175–185 bpm during sprint intervals for maximum fat burn</li>
+      </ul>
+    </div>
+
+    <!-- FRIDAY -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-label">Friday — Legs + Shoulders</div>
+        <div class="day-type strength">Strength</div>
+      </div>
+      <ul class="exercise-list">
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Leg Press (Machine)</span>
+            <span style="color:var(--muted);font-size:12px;">4 sets × 12–15 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=IZxyjW7MPJQ" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Leg Extension</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 15 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=YyvSfVjQeL0" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Leg Curl (Lying)</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=1Tq3QdYUuHs" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Calf Raises (Machine)</span>
+            <span style="color:var(--muted);font-size:12px;">4 sets × 15–20 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=-M4-G8p8fmc" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>DB Lateral Raise</span>
+            <span style="color:var(--muted);font-size:12px;">4 sets × 15 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=3VcKaXpzqRo" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Machine Shoulder Press</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 12 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=WvLMauqrnK8" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Rear Delt Fly (Machine)</span>
+            <span style="color:var(--muted);font-size:12px;">3 sets × 15 reps</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=TgxSLSYNjBQ" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li style="color:var(--accent2);"><span>Finish: 20 min cardio</span></li>
+      </ul>
+    </div>
+
+    <!-- SATURDAY -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-label">Saturday — Active Recovery</div>
+        <div class="day-type active">Active</div>
+      </div>
+      <ul class="exercise-list">
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>20–30 min brisk walk</span>
+            <span style="color:var(--muted);font-size:12px;">outdoors or light treadmill</span>
+          </div>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Full Body Stretch</span>
+            <span style="color:var(--muted);font-size:12px;">15 min</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=sTxC3J3gQEU" target="_blank" class="vid-link">▶ Watch Full Stretch Routine</a>
+        </li>
+        <li>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>Foam Rolling</span>
+            <span style="color:var(--muted);font-size:12px;">if available</span>
+          </div>
+          <a href="https://www.youtube.com/watch?v=eCRG4aFDMuQ" target="_blank" class="vid-link">▶ Watch Tutorial</a>
+        </li>
+        <li style="color:var(--success);"><span>This is NOT a rest day</span> — light activity keeps metabolism elevated</li>
+      </ul>
+    </div>
+
+    <!-- SUNDAY -->
+    <div class="day-block">
+      <div class="day-header">
+        <div class="day-label">Sunday — Full Rest</div>
+        <div class="day-type rest">Rest</div>
+      </div>
+      <ul class="exercise-list">
+        <li><span>No gym</span> — complete rest</li>
+        <li><span>Focus on:</span> Sleep 7–8 hours, hydration, meal prep for the week</li>
+        <li><span>Optional:</span> Light 15-min evening walk after dinner</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="training-week-2" style="display:none;">
+    <div class="card">
+      <div class="card-title">Week 2 — Same Split, More Volume</div>
+      <div class="alert info">Add 1 set to every compound exercise. Cardio stays same duration but increase incline/resistance by 10%.</div>
+      <div class="day-block">
+        <div class="day-header"><div class="day-label">Key Changes from Week 1</div><div class="day-type strength">Progressive</div></div>
+        <ul class="exercise-list">
+          <li><span>All compound lifts:</span> +1 set (4 → 5 sets on main lifts)</li>
+          <li><span>Cardio intensity:</span> Treadmill incline 10–12%, bike resistance +1 level</li>
+          <li><span>HIIT Thursday:</span> Increase to 10 rounds (was 8)</li>
+          <li><span>Core work:</span> Add 1 round to each core exercise</li>
+          <li><span>Rest periods:</span> Reduce by 10 sec (from 90 to 80 sec between sets)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="training-week-3" style="display:none;">
+    <div class="card">
+      <div class="card-title">Week 3 — Intensity Peak</div>
+      <div class="alert warn">This is the hardest week. Push hard — Week 4 is easier.</div>
+      <div class="day-block">
+        <div class="day-header"><div class="day-label">Week 3 Changes</div><div class="day-type strength">Peak</div></div>
+        <ul class="exercise-list">
+          <li><span>Cardio sessions:</span> Increase to 30 min (was 20 min)</li>
+          <li><span>Add drop sets:</span> On last set of each machine exercise, drop weight 20% and do 5 extra reps</li>
+          <li><span>HIIT Thursday:</span> 12 rounds + add rowing machine 10 min at end</li>
+          <li><span>Saturday:</span> Upgrade from walk to 30 min steady state cardio at gym</li>
+          <li><span>Track all weights lifted</span> — you should be stronger than Week 1</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="training-week-4" style="display:none;">
+    <div class="card">
+      <div class="card-title">Week 4 — Deload + Assess</div>
+      <div class="alert tip">Deload week = same exercises, reduce volume by 30%. This allows full recovery and muscle consolidation. You'll come back stronger in Month 2.</div>
+      <div class="day-block">
+        <div class="day-header"><div class="day-label">Week 4 Protocol</div><div class="day-type rest">Deload</div></div>
+        <ul class="exercise-list">
+          <li><span>Sets:</span> 2–3 sets only (down from 4–5)</li>
+          <li><span>Weight:</span> Use 70% of your Week 3 weights</li>
+          <li><span>Cardio:</span> Maintain 30 min but at easy pace (conversational)</li>
+          <li><span>HIIT Thursday:</span> Replace with 45 min walk only</li>
+          <li><span>Sunday:</span> Take InBody measurement if possible to track progress</li>
+          <li style="color:var(--success);"><span>This week is NOT lazy</span> — it's science. Recovery = growth.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Heart Rate Guide -->
+  <div class="card">
+    <div class="card-title">❤️ Heart Rate Training Zones (Age 19)</div>
+    <div class="stats-grid">
+      <div class="stat-box blue">
+        <div class="stat-label">Zone 1 — Warm Up</div>
+        <div class="stat-val" style="font-size:16px;">101–121 bpm</div>
+        <div class="stat-sub">50–60% max HR</div>
+      </div>
+      <div class="stat-box green">
+        <div class="stat-label">Zone 2 — Fat Burn ⭐</div>
+        <div class="stat-val" style="font-size:16px;">121–141 bpm</div>
+        <div class="stat-sub">60–70% max HR — BEST ZONE</div>
+      </div>
+      <div class="stat-box orange">
+        <div class="stat-label">Zone 3 — Cardio</div>
+        <div class="stat-val" style="font-size:16px;">141–161 bpm</div>
+        <div class="stat-sub">70–80% max HR</div>
+      </div>
+      <div class="stat-box red">
+        <div class="stat-label">Zone 4 — Hard (HIIT)</div>
+        <div class="stat-val" style="font-size:16px;">161–181 bpm</div>
+        <div class="stat-sub">80–90% max HR — Short bursts only</div>
+      </div>
+    </div>
+    <div class="alert warn" style="margin-top:0;">💪 At age 19, your max safe HR is ~201 bpm (220 − age). HIIT at Zone 4 is very effective for fat loss at your age. Push hard on cardio days!</div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE: TRACKER -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page" id="page-tracker">
+
+  <div class="section-title">📋 Daily Performance Tracker</div>
+  <div class="section-sub">Log each day — see your consistency score</div>
+
+  <div class="today-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div>
+        <div style="font-size:11px;color:var(--accent);letter-spacing:1px;font-weight:600;">TODAY</div>
+        <div id="today-date" style="font-size:18px;font-weight:700;"></div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px;color:var(--muted);">Day Score</div>
+        <div id="today-score" style="font-family:'Space Mono',monospace;font-size:32px;font-weight:700;color:var(--accent);">0%</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600;">✅ CHECK OFF TODAY'S TASKS</div>
+
+    <div class="check-row">
+      <div class="check-item" onclick="toggleCheck(this,'workout')">
+        <div class="check-box">✓</div>
+        <span>💪 Workout Done</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this,'diet')">
+        <div class="check-box">✓</div>
+        <span>🥗 Diet On Track</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this,'protein')">
+        <div class="check-box">✓</div>
+        <span>🥩 Hit 160g Protein</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this,'sleep')">
+        <div class="check-box">✓</div>
+        <span>😴 7–8h Sleep</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this,'steps')">
+        <div class="check-box">✓</div>
+        <span>🚶 8000+ Steps</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this,'nosugar')">
+        <div class="check-box">✓</div>
+        <span>🚫 No Sugar/Junk</span>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;">💧 WATER INTAKE (each cup = 250ml, target: 14 cups = 3.5L)</div>
+      <div class="water-tracker" id="water-cups"></div>
+      <div id="water-label" style="font-size:12px;color:var(--accent2);margin-top:6px;">0 / 14 cups (0 L)</div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:8px;">⚖️ MORNING WEIGHT</div>
+      <div class="weight-input-wrap">
+        <input type="number" class="weight-input" id="today-weight" placeholder="97.8" step="0.1" min="60" max="120" oninput="updateTodayWeight()">
+        <span class="weight-unit">kg</span>
+        <button class="btn btn-primary btn-sm" onclick="saveTodayLog()">Save Day</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Calendar View -->
+  <div class="card">
+    <div class="card-title">📅 July 2026 — Monthly Overview</div>
+    <div id="monthly-calendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;">
+      <!-- Days of week headers -->
+      <div style="color:var(--muted);padding:4px;">SUN</div>
+      <div style="color:var(--muted);padding:4px;">MON</div>
+      <div style="color:var(--muted);padding:4px;">TUE</div>
+      <div style="color:var(--muted);padding:4px;">WED</div>
+      <div style="color:var(--muted);padding:4px;">THU</div>
+      <div style="color:var(--muted);padding:4px;">FRI</div>
+      <div style="color:var(--muted);padding:4px;">SAT</div>
+    </div>
+  </div>
+
+  <!-- Monthly Stats -->
+  <div class="card">
+    <div class="card-title">📊 Month Summary</div>
+    <div class="stats-grid">
+      <div class="stat-box green">
+        <div class="stat-label">Days Logged</div>
+        <div class="stat-val" id="stat-days-logged">0</div>
+        <div class="stat-sub">out of 31 days</div>
+      </div>
+      <div class="stat-box orange">
+        <div class="stat-label">Workouts Done</div>
+        <div class="stat-val" id="stat-workouts">0</div>
+        <div class="stat-sub">target: 24+</div>
+      </div>
+      <div class="stat-box blue">
+        <div class="stat-label">Perfect Diet Days</div>
+        <div class="stat-val" id="stat-diet">0</div>
+        <div class="stat-sub">hit protein + no junk</div>
+      </div>
+      <div class="stat-box purple">
+        <div class="stat-label">Avg Daily Score</div>
+        <div class="stat-val" id="stat-avg-score">—</div>
+        <div class="stat-sub">consistency %</div>
+      </div>
+    </div>
+    <div class="prog-wrap" style="margin-top:8px;">
+      <div class="prog-label"><span>Monthly Completion</span><span id="month-prog-label">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="month-prog-fill" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));"></div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE: WEIGHT CHART -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page" id="page-weight">
+
+  <div class="section-title">⚖️ Weight Progress Chart</div>
+  <div class="section-sub">Daily weigh-ins → your path from 97.8 kg to 72.2 kg</div>
+
+  <div class="stats-grid">
+    <div class="stat-box red">
+      <div class="stat-label">Starting Weight</div>
+      <div class="stat-val">97.8<span style="font-size:13px;">kg</span></div>
+      <div class="stat-sub">June 26, 2026</div>
+    </div>
+    <div class="stat-box orange">
+      <div class="stat-label">Month 1 Target</div>
+      <div class="stat-val">93.0<span style="font-size:13px;">kg</span></div>
+      <div class="stat-sub">July 31, 2026</div>
+    </div>
+    <div class="stat-box green">
+      <div class="stat-label">Current Weight</div>
+      <div class="stat-val" id="current-weight-display">—</div>
+      <div class="stat-sub" id="weight-change-display">No data yet</div>
+    </div>
+    <div class="stat-box blue">
+      <div class="stat-label">To Goal</div>
+      <div class="stat-val" id="to-goal-display">4.8<span style="font-size:13px;">kg</span></div>
+      <div class="stat-sub">remaining this month</div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <div class="card-title">📈 July Weight Log</div>
+    <div class="chart-wrap">
+      <canvas id="weightChart" style="width:100%;min-width:500px;height:260px;"></canvas>
+    </div>
+    <div id="no-data-msg" style="text-align:center;padding:40px;color:var(--muted);font-size:14px;">
+      Start logging your weight in the Daily Tracker tab to see your chart here 📊
+    </div>
+  </div>
+
+  <!-- Projection -->
+  <div class="card">
+    <div class="card-title">🔮 Projected Path to 72.2 kg</div>
+    <div id="projection-table">
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Now (June 26) — 97.8 kg</div>
+          <div class="t-sub">Starting point. InBody score: 59</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--warning);"></div>
+        <div class="timeline-content">
+          <div class="t-label">July 31 — Target: 93 kg</div>
+          <div class="t-sub">Month 1 complete. Expected: −4.8 kg</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent2);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Aug 31 — Target: 88 kg</div>
+          <div class="t-sub">Month 2. Expected: −5 kg</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--accent3);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Sep 30 — Target: 84 kg</div>
+          <div class="t-sub">Month 3. 2nd InBody check</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:var(--success);"></div>
+        <div class="timeline-content">
+          <div class="t-label">Dec 31 — Target: 72.2 kg 🏆</div>
+          <div class="t-sub">6 months. InBody score 80+. You did it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Average -->
+  <div class="card">
+    <div class="card-title">📊 Weekly Averages</div>
+    <div id="weekly-averages">
+      <div style="color:var(--muted);font-size:13px;padding:16px 0;">Log at least 3 days in a week to see averages.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- PAGE: AI COACH -->
+<!-- ═══════════════════════════════════════════════════ -->
+<div class="page" id="page-coach">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+    <div class="section-title">🤖 AI Nutrition Coach</div>
+    <button class="btn btn-ghost btn-sm" onclick="showKeySetup()" style="font-size:11px;">🔑 API Key</button>
+  </div>
+  <div class="section-sub">Ask anything — diet, training, your InBody, Egyptian foods, science behind fat loss</div>
+
+  <!-- Daily Totals Bar -->
+  <div class="card" style="padding:16px;">
+    <div class="card-title" style="margin-bottom:12px;">📊 Today's Totals</div>
+    <div class="stats-grid" style="margin-bottom:0;">
+      <div class="stat-box orange">
+        <div class="stat-label">Calories</div>
+        <div class="stat-val" id="coach-cal-val">0<span style="font-size:12px;">/1800</span></div>
+        <div class="prog-bar" style="margin-top:6px;"><div class="prog-fill" id="coach-cal-bar" style="width:0%;background:var(--accent);"></div></div>
+      </div>
+      <div class="stat-box blue">
+        <div class="stat-label">Protein</div>
+        <div class="stat-val" id="coach-protein-val">0<span style="font-size:12px;">/160g</span></div>
+        <div class="prog-bar" style="margin-top:6px;"><div class="prog-fill" id="coach-protein-bar" style="width:0%;background:var(--accent2);"></div></div>
+      </div>
+      <div class="stat-box purple">
+        <div class="stat-label">Carbs</div>
+        <div class="stat-val" id="coach-carb-val">0<span style="font-size:12px;">/150g</span></div>
+        <div class="prog-bar" style="margin-top:6px;"><div class="prog-fill" id="coach-carb-bar" style="width:0%;background:var(--accent3);"></div></div>
+      </div>
+      <div class="stat-box red">
+        <div class="stat-label">Fat</div>
+        <div class="stat-val" id="coach-fat-val">0<span style="font-size:12px;">/55g</span></div>
+        <div class="prog-bar" style="margin-top:6px;"><div class="prog-fill" id="coach-fat-bar" style="width:0%;background:var(--danger);"></div></div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+      <span class="toggle-details" onclick="resetCoachDay()" style="color:var(--danger);">↻ Reset today's totals</span>
+    </div>
+  </div>
+
+  <!-- Chat Window -->
+  <div class="card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;height:520px;">
+    <div id="coach-messages" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;">
+      <div class="coach-msg coach-msg-bot">
+        Hey Ahmed 👋 I'm your personal AI coach. I know your full InBody analysis, your targets, your training plan, and your 6-month roadmap.
+
+Ask me anything — what to eat, how to read your InBody numbers, why visceral fat is dangerous, what exercises hit what muscles, whether a certain food fits your macros, how fat loss works scientifically, anything.
+
+You can also just tell me what you ate and I'll log it automatically.
+      </div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding:12px;display:flex;gap:8px;align-items:flex-end;background:var(--surface);">
+      <textarea id="coach-input" placeholder="I had 2 eggs and toast..." rows="1"
+        style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:14px;resize:none;outline:none;max-height:100px;"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCoachMessage();}"
+        oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px';"></textarea>
+      <button class="btn btn-primary btn-sm" id="coach-send-btn" onclick="sendCoachMessage()" style="flex-shrink:0;">Send</button>
+    </div>
+  </div>
+
+  <div class="alert tip" style="margin-top:16px;">💡 <strong>Ask anything:</strong> "Why is my visceral fat 15?", "Is كشري bad for my diet?", "What should I eat before the gym?", "I had a foul sandwich and 2 french fries sandwiches", "How does fat loss actually work?", "Am I eating enough protein?" — the coach knows your full InBody and plan.</div>
+
+</div>
+
+
+<script>
+// ═══════════════════════ DATA STORE ═══════════════════════
+const STORAGE_KEY = 'ahmed_health_v3';
+
+function loadData() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    return d ? JSON.parse(d) : { logs: {}, waterCups: {} };
+  } catch { return { logs: {}, waterCups: {} }; }
+}
+
+function saveData(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+// ═══════════════════════ NAV ═══════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  if (id === 'weight') renderWeightChart();
+  if (id === 'tracker') renderCalendar();
+  if (id === 'overview') animateProgress();
+  if (id === 'coach') {
+    renderCoachUI();
+    if (!getGeminiKey()) setTimeout(showKeySetup, 300);
+  }
+}
+
+// ═══════════════════════ WEEK SWITCHERS ═══════════════════════
+function showWeek(n, el) {
+  [1,2,3,4].forEach(i => {
+    const w = document.getElementById('diet-week-' + i);
+    if (w) w.style.display = i === n ? 'block' : 'none';
+  });
+  document.querySelectorAll('#page-diet .week-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function showTrainingWeek(n, el) {
+  [1,2,3,4].forEach(i => {
+    const w = document.getElementById('training-week-' + i);
+    if (w) w.style.display = i === n ? 'block' : 'none';
+  });
+  document.querySelectorAll('#page-training .week-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ═══════════════════════ OVERVIEW ANIMATIONS ═══════════════════════
+function animateProgress() {
+  const data = loadData();
+  const logs = data.logs || {};
+  const days = Object.keys(logs);
+  const latestWeight = days.length > 0 ? 
+    Math.min(...days.map(d => logs[d].weight || 97.8).filter(w => w > 0)) : 97.8;
+
+  const fatLost = Math.max(0, 36.4 - (36.4 * (latestWeight / 97.8)));
+  const weightLost = Math.max(0, 97.8 - latestWeight);
+
+  setTimeout(() => {
+    const fp = document.getElementById('fat-prog');
+    const wp = document.getElementById('weight-prog');
+    const sp = document.getElementById('score-prog');
+    if (fp) fp.style.width = Math.min(100, (fatLost / 24.4) * 100) + '%';
+    if (wp) wp.style.width = Math.min(100, (weightLost / 25.6) * 100) + '%';
+    if (sp) sp.style.width = 59 + '%'; // base score progress
+  }, 300);
+}
+
+// ═══════════════════════ WATER CUPS ═══════════════════════
+const TOTAL_CUPS = 14;
+let filledCups = 0;
+
+function buildWaterCups() {
+  const wrap = document.getElementById('water-cups');
+  if (!wrap) return;
+  const todayKey = getTodayKey();
+  const data = loadData();
+  filledCups = (data.waterCups && data.waterCups[todayKey]) || 0;
+
+  wrap.innerHTML = '';
+  for (let i = 0; i < TOTAL_CUPS; i++) {
+    const cup = document.createElement('div');
+    cup.className = 'water-cup' + (i < filledCups ? ' filled' : '');
+    cup.textContent = '🥤';
+    cup.onclick = () => toggleWater(i);
+    wrap.appendChild(cup);
+  }
+  updateWaterLabel();
+}
+
+function toggleWater(idx) {
+  filledCups = (filledCups === idx + 1) ? idx : idx + 1;
+  document.querySelectorAll('.water-cup').forEach((c, i) => {
+    c.classList.toggle('filled', i < filledCups);
+  });
+  updateWaterLabel();
+  const todayKey = getTodayKey();
+  const data = loadData();
+  if (!data.waterCups) data.waterCups = {};
+  data.waterCups[todayKey] = filledCups;
+  saveData(data);
+}
+
+function updateWaterLabel() {
+  const lbl = document.getElementById('water-label');
+  if (!lbl) return;
+  const liters = (filledCups * 0.25).toFixed(2);
+  const pct = Math.round((filledCups / TOTAL_CUPS) * 100);
+  lbl.textContent = `${filledCups} / ${TOTAL_CUPS} cups (${liters} L) — ${pct}%`;
+  lbl.style.color = filledCups >= TOTAL_CUPS ? 'var(--success)' : 'var(--accent2)';
+}
+
+// ═══════════════════════ CHECKLIST ═══════════════════════
+const checkedItems = {};
+
+function toggleCheck(el, key) {
+  const isChecked = el.classList.toggle('checked');
+  checkedItems[key] = isChecked;
+  updateTodayScore();
+}
+
+function updateTodayScore() {
+  const total = 6;
+  const done = Object.values(checkedItems).filter(Boolean).length;
+  const pct = Math.round((done / total) * 100);
+  const el = document.getElementById('today-score');
+  if (el) {
+    el.textContent = pct + '%';
+    el.style.color = pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--accent)';
+  }
+}
+
+function updateTodayWeight() {
+  const w = parseFloat(document.getElementById('today-weight')?.value);
+  if (!isNaN(w)) {
+    const change = w - 97.8;
+    const changeStr = change >= 0 ? '+' + change.toFixed(1) : change.toFixed(1);
+    // live update weight chart section
+    const cwd = document.getElementById('current-weight-display');
+    if (cwd) cwd.innerHTML = w.toFixed(1) + '<span style="font-size:13px;">kg</span>';
+    const wcd = document.getElementById('weight-change-display');
+    if (wcd) {
+      wcd.textContent = changeStr + ' kg from start';
+      wcd.style.color = change < 0 ? 'var(--success)' : 'var(--danger)';
+    }
+    const tg = document.getElementById('to-goal-display');
+    if (tg) tg.innerHTML = Math.max(0, w - 93).toFixed(1) + '<span style="font-size:13px;">kg</span> to month target';
+  }
+}
+
+function saveTodayLog() {
+  const todayKey = getTodayKey();
+  const data = loadData();
+  const weight = parseFloat(document.getElementById('today-weight')?.value);
+  const score = Object.values(checkedItems).filter(Boolean).length;
+
+  data.logs[todayKey] = {
+    weight: isNaN(weight) ? null : weight,
+    score: score,
+    checks: { ...checkedItems },
+    water: filledCups,
+    savedAt: new Date().toISOString()
+  };
+  saveData(data);
+
+  // Flash confirmation
+  const btn = document.querySelector('[onclick="saveTodayLog()"]');
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ Saved!';
+    btn.style.background = 'var(--success)';
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.style.background = '';
+    }, 1500);
+  }
+
+  updateMonthlySummary();
+}
+
+// ═══════════════════════ DATE HELPERS ═══════════════════════
+function getTodayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatDateKey(y, m, d) {
+  return y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+}
+
+// ═══════════════════════ CALENDAR ═══════════════════════
+function renderCalendar() {
+  const cal = document.getElementById('monthly-calendar');
+  if (!cal) return;
+
+  const data = loadData();
+  const logs = data.logs || {};
+
+  // Keep headers
+  while (cal.children.length > 7) cal.removeChild(cal.lastChild);
+
+  // July 2026 starts on Wednesday (day 3, 0=Sun)
+  const startDay = 3; // Wednesday
+  const daysInMonth = 31;
+  const todayKey = getTodayKey();
+
+  for (let i = 0; i < startDay; i++) {
+    const blank = document.createElement('div');
+    blank.style.padding = '6px 2px';
+    cal.appendChild(blank);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = formatDateKey(2026, 7, d);
+    const log = logs[key];
+    const isToday = key === todayKey;
+    const cell = document.createElement('div');
+
+    let bg = 'var(--surface3)';
+    let border = '1px solid var(--border)';
+    let emoji = '';
+
+    if (log) {
+      const pct = (log.score / 6) * 100;
+      if (pct >= 80) { bg = 'rgba(34,197,94,0.2)'; border = '1px solid var(--success)'; emoji = '✅'; }
+      else if (pct >= 50) { bg = 'rgba(245,158,11,0.2)'; border = '1px solid var(--warning)'; emoji = '⚡'; }
+      else { bg = 'rgba(239,68,68,0.15)'; border = '1px solid var(--danger)'; emoji = '❌'; }
+    }
+
+    if (isToday) { bg = 'rgba(255,107,53,0.2)'; border = '2px solid var(--accent)'; }
+
+    cell.style.cssText = `
+      padding: 6px 2px; border-radius: 6px;
+      background: ${bg}; border: ${border};
+      text-align: center; cursor: pointer;
+      font-size: 11px; transition: all 0.2s;
+    `;
+
+    cell.innerHTML = `<div style="font-weight:${isToday?700:400};color:${isToday?'var(--accent)':'var(--text)'}">${d}</div>
+      ${emoji ? `<div>${emoji}</div>` : ''}
+      ${log && log.weight ? `<div style="color:var(--accent2);font-size:10px;">${log.weight}kg</div>` : ''}`;
+
+    cal.appendChild(cell);
+  }
+
+  updateMonthlySummary();
+}
+
+function updateMonthlySummary() {
+  const data = loadData();
+  const logs = data.logs || {};
+  const julKeys = Object.keys(logs).filter(k => k.startsWith('2026-07'));
+  
+  const daysLogged = julKeys.length;
+  const workouts = julKeys.filter(k => logs[k].checks && logs[k].checks.workout).length;
+  const dietDays = julKeys.filter(k => {
+    const c = logs[k].checks || {};
+    return c.diet && c.protein && c.nosugar;
+  }).length;
+
+  const avgScore = daysLogged > 0 ? 
+    Math.round(julKeys.reduce((s, k) => s + (logs[k].score / 6 * 100), 0) / daysLogged) : 0;
+
+  const el1 = document.getElementById('stat-days-logged');
+  const el2 = document.getElementById('stat-workouts');
+  const el3 = document.getElementById('stat-diet');
+  const el4 = document.getElementById('stat-avg-score');
+
+  if (el1) el1.textContent = daysLogged;
+  if (el2) el2.textContent = workouts;
+  if (el3) el3.textContent = dietDays;
+  if (el4) el4.textContent = daysLogged > 0 ? avgScore + '%' : '—';
+
+  const monthPct = Math.round((daysLogged / 31) * 100);
+  const pf = document.getElementById('month-prog-fill');
+  const pl = document.getElementById('month-prog-label');
+  if (pf) pf.style.width = monthPct + '%';
+  if (pl) pl.textContent = monthPct + '%';
+}
+
+// ═══════════════════════ WEIGHT CHART ═══════════════════════
+function renderWeightChart() {
+  const canvas = document.getElementById('weightChart');
+  if (!canvas) return;
+
+  const data = loadData();
+  const logs = data.logs || {};
+  
+  // Collect July weights
+  const entries = [];
+  for (let d = 1; d <= 31; d++) {
+    const key = formatDateKey(2026, 7, d);
+    const log = logs[key];
+    if (log && log.weight) {
+      entries.push({ day: d, weight: log.weight });
+    }
+  }
+
+  const noData = document.getElementById('no-data-msg');
+  if (entries.length === 0) {
+    canvas.style.display = 'none';
+    if (noData) noData.style.display = 'block';
+    updateWeeklyAverages(logs);
+    return;
+  }
+
+  canvas.style.display = 'block';
+  if (noData) noData.style.display = 'none';
+
+  // Update current weight stats
+  const latest = entries[entries.length - 1];
+  const change = latest.weight - 97.8;
+  const cwd = document.getElementById('current-weight-display');
+  if (cwd) cwd.innerHTML = latest.weight.toFixed(1) + '<span style="font-size:13px;">kg</span>';
+  const wcd = document.getElementById('weight-change-display');
+  if (wcd) {
+    wcd.textContent = (change >= 0 ? '+' : '') + change.toFixed(1) + ' kg from start';
+    wcd.style.color = change < 0 ? 'var(--success)' : 'var(--danger)';
+  }
+  const tg = document.getElementById('to-goal-display');
+  if (tg) tg.innerHTML = Math.max(0, latest.weight - 93).toFixed(1) + '<span style="font-size:13px;">kg</span>';
+
+  // Draw chart
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 600;
+  const H = 260;
+  canvas.width = W;
+  canvas.height = H;
+
+  const pad = { top: 20, right: 20, bottom: 40, left: 50 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+
+  const minW = Math.min(...entries.map(e => e.weight)) - 0.5;
+  const maxW = Math.max(97.8, Math.max(...entries.map(e => e.weight))) + 0.5;
+
+  const xScale = d => pad.left + ((d - 1) / 30) * cw;
+  const yScale = w => pad.top + ch - ((w - minW) / (maxW - minW)) * ch;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#2a2a3a';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = pad.top + (ch / 4) * i;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(W - pad.right, y); ctx.stroke();
+    const val = maxW - ((maxW - minW) / 4) * i;
+    ctx.fillStyle = '#6b6b88';
+    ctx.font = '10px Space Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(val.toFixed(1), pad.left - 6, y + 4);
+  }
+
+  // Target line (93 kg)
+  if (93 >= minW && 93 <= maxW) {
+    const ty = yScale(93);
+    ctx.strokeStyle = 'rgba(78,205,196,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.left, ty); ctx.lineTo(W - pad.right, ty); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'var(--accent2)';
+    ctx.font = '10px Space Grotesk, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Target 93kg', W - pad.right - 72, ty - 4);
+  }
+
+  // Start line (97.8 kg)
+  if (97.8 >= minW && 97.8 <= maxW) {
+    const sy = yScale(97.8);
+    ctx.strokeStyle = 'rgba(239,68,68,0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.left, sy); ctx.lineTo(W - pad.right, sy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ef4444';
+    ctx.font = '10px Space Grotesk, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Start 97.8kg', W - pad.right - 82, sy + 12);
+  }
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, pad.top, 0, H - pad.bottom);
+  grad.addColorStop(0, 'rgba(255,107,53,0.25)');
+  grad.addColorStop(1, 'rgba(255,107,53,0)');
+
+  ctx.beginPath();
+  ctx.moveTo(xScale(entries[0].day), yScale(entries[0].weight));
+  entries.forEach(e => ctx.lineTo(xScale(e.day), yScale(e.weight)));
+  ctx.lineTo(xScale(entries[entries.length-1].day), H - pad.bottom);
+  ctx.lineTo(xScale(entries[0].day), H - pad.bottom);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = '#ff6b35';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.moveTo(xScale(entries[0].day), yScale(entries[0].weight));
+  entries.forEach(e => ctx.lineTo(xScale(e.day), yScale(e.weight)));
+  ctx.stroke();
+
+  // Dots
+  entries.forEach(e => {
+    ctx.beginPath();
+    ctx.arc(xScale(e.day), yScale(e.weight), 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff6b35';
+    ctx.fill();
+    ctx.strokeStyle = '#0a0a0f';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+
+  // X axis labels (weeks)
+  ctx.fillStyle = '#6b6b88';
+  ctx.font = '10px Space Grotesk, sans-serif';
+  ctx.textAlign = 'center';
+  [1, 8, 15, 22, 29, 31].forEach(d => {
+    ctx.fillText('Jul ' + d, xScale(d), H - pad.bottom + 18);
+  });
+
+  updateWeeklyAverages(logs);
+}
+
+function updateWeeklyAverages(logs) {
+  const el = document.getElementById('weekly-averages');
+  if (!el) return;
+
+  const weeks = [
+    { label: 'Week 1 (Jul 1–7)', days: [1,2,3,4,5,6,7] },
+    { label: 'Week 2 (Jul 8–14)', days: [8,9,10,11,12,13,14] },
+    { label: 'Week 3 (Jul 15–21)', days: [15,16,17,18,19,20,21] },
+    { label: 'Week 4 (Jul 22–31)', days: [22,23,24,25,26,27,28,29,30,31] },
+  ];
+
+  let html = '';
+  weeks.forEach(w => {
+    const weights = w.days
+      .map(d => logs[formatDateKey(2026, 7, d)])
+      .filter(l => l && l.weight)
+      .map(l => l.weight);
+    
+    if (weights.length === 0) {
+      html += `<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;">
+        <span>${w.label}</span>
+        <span style="color:var(--muted);">No data yet</span>
+      </div>`;
+    } else {
+      const avg = (weights.reduce((a, b) => a + b, 0) / weights.length).toFixed(1);
+      const diff = (avg - 97.8).toFixed(1);
+      const col = diff < 0 ? 'var(--success)' : 'var(--danger)';
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+        <span style="font-size:13px;">${w.label}</span>
+        <div style="text-align:right;">
+          <div style="font-family:'Space Mono',monospace;font-size:15px;font-weight:700;">${avg} kg</div>
+          <div style="font-size:11px;color:${col};">${diff >= 0 ? '+' : ''}${diff} from start</div>
+        </div>
+      </div>`;
+    }
+  });
+
+  el.innerHTML = html;
+}
+
+// ═══════════════════════ INIT ═══════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today date
+  const d = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const el = document.getElementById('today-date');
+  if (el) el.textContent = `${days[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+
+  buildWaterCups();
+  renderCalendar();
+  animateProgress();
+
+  // Load saved today data
+  const todayKey = getTodayKey();
+  const data = loadData();
+  const todayLog = data.logs && data.logs[todayKey];
+  if (todayLog) {
+    if (todayLog.weight) {
+      const wi = document.getElementById('today-weight');
+      if (wi) wi.value = todayLog.weight;
+    }
+    if (todayLog.checks) {
+      Object.keys(todayLog.checks).forEach(key => {
+        if (todayLog.checks[key]) {
+          checkedItems[key] = true;
+          const items = document.querySelectorAll('.check-item');
+          items.forEach(item => {
+            if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(key)) {
+              item.classList.add('checked');
+            }
+          });
+        }
+      });
+      updateTodayScore();
+    }
+  }
+
+  renderCoachUI();
+});
+
+function getGeminiKey() {
+  return localStorage.getItem('ahmed_gemini_key') || '';
+}
+function saveGeminiKey(key) {
+  localStorage.setItem('ahmed_gemini_key', key.trim());
+}
+function showKeySetup() {
+  document.getElementById('key-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('gemini-key-input')?.focus(), 100);
+}
+function submitGeminiKey() {
+  const val = document.getElementById('gemini-key-input')?.value?.trim();
+  if (!val) { alert('Please paste your API key first.'); return; }
+  saveGeminiKey(val);
+  localStorage.removeItem('ahmed_gemini_model'); // clear any cached wrong model
+  document.getElementById('key-modal').style.display = 'none';
+  appendCoachMessage('bot', "✅ API key saved! You're all set. Ask me anything about your diet, training, or InBody results.");
+}
+
+// ═══════════════════════ AI COACH ═══════════════════════
+const COACH_KEY = 'ahmed_coach_v1';
+const DAILY_TARGETS = { cal: 1800, protein: 160, carb: 150, fat: 55 };
+
+function loadCoachData() {
+  try {
+    const d = localStorage.getItem(COACH_KEY);
+    return d ? JSON.parse(d) : { date: getTodayKey(), totals: {cal:0,protein:0,carb:0,fat:0}, messages: [] };
+  } catch {
+    return { date: getTodayKey(), totals: {cal:0,protein:0,carb:0,fat:0}, messages: [] };
+  }
+}
+
+function saveCoachData(data) {
+  try { localStorage.setItem(COACH_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+function getCoachData() {
+  let data = loadCoachData();
+  // Reset totals if it's a new day
+  if (data.date !== getTodayKey()) {
+    data = { date: getTodayKey(), totals: {cal:0,protein:0,carb:0,fat:0}, messages: [] };
+    saveCoachData(data);
+  }
+  return data;
+}
+
+function renderCoachUI() {
+  const data = getCoachData();
+  updateCoachStatsBar(data.totals);
+
+  // Restore chat history
+  const msgBox = document.getElementById('coach-messages');
+  if (msgBox && data.messages && data.messages.length > 0) {
+    msgBox.innerHTML = '';
+    data.messages.forEach(m => appendCoachMessage(m.role, m.text, m.logTag, false));
+  }
+}
+
+function updateCoachStatsBar(totals) {
+  const setBar = (valId, barId, val, target) => {
+    const ve = document.getElementById(valId);
+    const be = document.getElementById(barId);
+    if (ve) ve.innerHTML = Math.round(val) + `<span style="font-size:12px;">/${target}${valId.includes('cal')?'':'g'}</span>`;
+    if (be) be.style.width = Math.min(100, (val / target) * 100) + '%';
+  };
+  setBar('coach-cal-val', 'coach-cal-bar', totals.cal, DAILY_TARGETS.cal);
+  setBar('coach-protein-val', 'coach-protein-bar', totals.protein, DAILY_TARGETS.protein);
+  setBar('coach-carb-val', 'coach-carb-bar', totals.carb, DAILY_TARGETS.carb);
+  setBar('coach-fat-val', 'coach-fat-bar', totals.fat, DAILY_TARGETS.fat);
+}
+
+function resetCoachDay() {
+  if (!confirm("Reset today's totals and chat?")) return;
+  const data = { date: getTodayKey(), totals: {cal:0,protein:0,carb:0,fat:0}, messages: [] };
+  saveCoachData(data);
+  updateCoachStatsBar(data.totals);
+  const msgBox = document.getElementById('coach-messages');
+  if (msgBox) {
+    msgBox.innerHTML = `<div class="coach-msg coach-msg-bot">Fresh start! Tell me what you ate or what you have available. 👋</div>`;
+  }
+}
+
+function appendCoachMessage(role, text, logTag, scroll = true) {
+  const msgBox = document.getElementById('coach-messages');
+  if (!msgBox) return;
+  const div = document.createElement('div');
+  div.className = 'coach-msg ' + (role === 'user' ? 'coach-msg-user' : 'coach-msg-bot');
+  if (logTag) {
+    div.innerHTML = `<span class="coach-log-tag">${logTag}</span><br>${escapeHtml(text)}`;
+  } else {
+    div.textContent = text;
+  }
+  msgBox.appendChild(div);
+  if (scroll) msgBox.scrollTop = msgBox.scrollHeight;
+}
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function showCoachLoading() {
+  const msgBox = document.getElementById('coach-messages');
+  if (!msgBox) return null;
+  const div = document.createElement('div');
+  div.className = 'coach-msg-loading';
+  div.id = 'coach-loading-indicator';
+  div.innerHTML = '<div class="coach-dot"></div><div class="coach-dot"></div><div class="coach-dot"></div>';
+  msgBox.appendChild(div);
+  msgBox.scrollTop = msgBox.scrollHeight;
+  return div;
+}
+
+function removeCoachLoading() {
+  const el = document.getElementById('coach-loading-indicator');
+  if (el) el.remove();
+}
+
+async function sendCoachMessage() {
+  const input = document.getElementById('coach-input');
+  const sendBtn = document.getElementById('coach-send-btn');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // Check for API key first
+  if (!getGeminiKey()) {
+    showKeySetup();
+    return;
+  }
+
+  input.value = '';
+  input.style.height = 'auto';
+  sendBtn.disabled = true;
+  sendBtn.textContent = '...';
+
+  const data = getCoachData();
+  appendCoachMessage('user', text);
+  data.messages.push({ role: 'user', text });
+  saveCoachData(data);
+
+  showCoachLoading();
+
+  try {
+    const remaining = {
+      cal: Math.max(0, DAILY_TARGETS.cal - data.totals.cal),
+      protein: Math.max(0, DAILY_TARGETS.protein - data.totals.protein),
+      carb: Math.max(0, DAILY_TARGETS.carb - data.totals.carb),
+      fat: Math.max(0, DAILY_TARGETS.fat - data.totals.fat)
+    };
+
+    const systemPrompt = `You are Coach — a world-class personal nutrition and fitness AI assistant exclusively for Ahmed Zaher.
+
+━━━ AHMED'S FULL PROFILE ━━━
+Name: Ahmed Zaher | Age: 19 | Height: 174cm
+Current Weight: 97.8kg | Target Weight: 72.2kg
+InBody Score: 59/100 | Test Date: June 26, 2026
+Gym: First I Gym, 24H (Cairo, Egypt)
+
+━━━ INBODY ANALYSIS (JUNE 26, 2026) ━━━
+Total Body Water: 44.9L (normal range: 37.4–45.8)
+Protein: 12.3kg (normal range: 10.1–12.3) — at upper limit, good
+Minerals: 4.24kg (normal range: 3.46–4.23) — slightly above normal
+Body Fat Mass: 36.4kg — EXCESSIVE (normal: 8.0–16.0kg)
+Skeletal Muscle Mass (SMM): 35.1kg — NORMAL
+Fat Free Mass: 61.4kg
+BMI: 32.3 — Slightly Over
+PBF (Body Fat %): 37.2% — OVER (excessive)
+Visceral Fat Level: 15 — HIGH (normal: 1–9) — PRIORITY to reduce
+Waist-Hip Ratio: 1.07 — Over (normal: 0.80–0.90)
+Basal Metabolic Rate: 1696 kcal/day
+
+Segmental Lean Analysis: Arms normal (119.1% R, 114.4% L), Trunk 114.2% normal, Legs normal
+Segmental Fat Analysis: Arms 42.7–43.9% OVER, Trunk 39.1% OVER, Legs 32% OVER
+InBody Recommendation: Lose 25.6kg fat, maintain muscle (0kg muscle control needed)
+
+━━━ DAILY NUTRITION TARGETS ━━━
+Calories: 1800 kcal/day (500 kcal deficit below ~2300 maintenance)
+Protein: 160g/day (essential for muscle preservation during fat loss)
+Carbohydrates: 150g/day
+Fat: 55g/day
+Water: 3.5L/day (14 cups of 250ml)
+
+━━━ TODAY'S MACRO STATUS ━━━
+Consumed so far: ${Math.round(data.totals.cal)} kcal | ${Math.round(data.totals.protein)}g protein | ${Math.round(data.totals.carb)}g carbs | ${Math.round(data.totals.fat)}g fat
+Remaining today: ${Math.round(remaining.cal)} kcal | ${Math.round(remaining.protein)}g protein | ${Math.round(remaining.carb)}g carbs | ${Math.round(remaining.fat)}g fat
+
+━━━ TRAINING PLAN ━━━
+6 days/week: Mon=Chest+Triceps, Tue=Cardio+Core, Wed=Back+Biceps, Thu=HIIT Cardio, Fri=Legs+Shoulders, Sat=Active Recovery, Sun=Rest
+Cardio: 20–30 min after strength sessions + dedicated cardio days
+HIIT: 8–12 rounds sprint/rest on Thursdays
+Heart rate zones: Fat burn zone = 121–141 bpm, HIIT zone = 161–181 bpm (max 201 bpm at age 19)
+
+━━━ 6-MONTH ROADMAP ━━━
+Month 1 (Jul): 97.8kg → 93kg | Month 2 (Aug): → 88kg | Month 3 (Sep): → 84kg | Month 4–5: → 78kg | Month 6 (Dec): → 72.2kg
+Goal physique: ~10–12% body fat, visible abs, lean muscle definition (body recomposition)
+
+━━━ SUPPLEMENTS ━━━
+Whey Protein (1–2 scoops/day), Omega-3 Fish Oil (2g/day), Vitamin D3 (2000 IU/day), Magnesium (200–400mg before bed)
+
+━━━ YOUR ROLE ━━━
+You are Ahmed's personal expert AI coach. Answer ANY question he asks — nutrition, training, science behind fat loss, how to read his InBody numbers, what visceral fat means, how muscles grow, supplement advice, meal planning, Egyptian food macros (فول، كشري، فراخ، etc.), motivation, recovery, sleep, hormones — anything related to his health journey.
+
+You ALSO silently track his food. When he tells you what he ate, naturally acknowledge it, estimate the macros, and mention how it fits his day — but never feel robotic about it. Have a real conversation. Be like a knowledgeable friend who happens to be a certified nutritionist and personal trainer.
+
+Personality: Direct, encouraging, knowledgeable, no-nonsense. Use emojis sparingly. Match the user's language — if he writes in Arabic, reply in Arabic. If English, reply in English. If mixed, match his mix.
+
+━━━ FOOD LOGGING (BACKGROUND TASK) ━━━
+Whenever Ahmed mentions eating something, end your response with this exact tag on a new line (ONLY if food was consumed — not for questions/advice):
+[MACROS: calories=X protein=Xg carbs=Xg fat=Xg]
+Replace X with your best numeric estimates. Egyptian foods you should know well:
+- فول مدمس (1 cup): ~300 kcal, 15g protein, 45g carbs, 5g fat
+- كشري (1 plate): ~550 kcal, 18g protein, 100g carbs, 8g fat
+- فراخ مشوية (200g): ~330 kcal, 62g protein, 0g carbs, 8g fat
+- سمك بلطي (200g): ~220 kcal, 44g protein, 0g carbs, 5g fat
+- بيضة كاملة: ~70 kcal, 6g protein, 0g carbs, 5g fat
+- أرز (1 cup cooked): ~200 kcal, 4g protein, 44g carbs, 0.4g fat
+- عيش بلدي (1 piece): ~130 kcal, 4g protein, 27g carbs, 1g fat
+- ساندويتش فول: ~250 kcal, 10g protein, 40g carbs, 6g fat
+- بطاطس محمرة (medium serving): ~365 kcal, 4g protein, 48g carbs, 17g fat
+- شاورما فراخ: ~400 kcal, 30g protein, 35g carbs, 14g fat
+- If unsure, estimate based on ingredients and portion size.
+
+Do NOT add the [MACROS] tag for pure questions, advice requests, or motivational messages.`;
+
+    // Build conversation history for multi-turn context
+    const conversationMessages = data.messages
+      .filter(m => m.text && m.text.trim())
+      .slice(-20) // keep last 20 messages for context window
+      .map(m => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: m.role === 'bot' && m.logTag 
+          ? m.logTag + '\n' + m.text 
+          : m.text
+      }));
+    conversationMessages.push({ role: 'user', content: text });
+
+    // Try OpenRouter — works globally including Egypt, free credits on signup
+    const savedModel = localStorage.getItem('ahmed_gemini_model') || 'meta-llama/llama-3.1-8b-instruct';
+
+    const result = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${getGeminiKey()}`,
+        'HTTP-Referer': 'https://ahmed-health-system',
+        'X-Title': 'Ahmed Health Coach'
+      },
+      body: JSON.stringify({
+        model: savedModel,
+        max_tokens: 1024,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...conversationMessages.map(m => ({
+            role: m.role === 'user' ? 'user' : 'assistant',
+            content: m.content
+          }))
+        ]
+      })
+    }).then(r => r.json());
+
+    removeCoachLoading();
+
+    if (result.error) {
+      appendCoachMessage('bot', '⚠️ ' + (result.error.message || JSON.stringify(result.error)));
+      sendBtn.disabled = false;
+      sendBtn.textContent = 'Send';
+      return;
+    }
+
+    let replyText = '';
+    try {
+      replyText = result.choices[0].message.content.trim();
+    } catch(e) {
+      replyText = "Sorry, couldn't get a response. Please try again.";
+    }
+
+    // Extract [MACROS: ...] tag if present
+    const macroTagMatch = replyText.match(/\[MACROS:\s*calories=(\d+\.?\d*)\s+protein=(\d+\.?\d*)g\s+carbs=(\d+\.?\d*)g\s+fat=(\d+\.?\d*)g\]/i);
+    let logTag = null;
+    let cleanReply = replyText.replace(/\[MACROS:.*?\]/gi, '').trim();
+
+    if (macroTagMatch) {
+      const mc = parseFloat(macroTagMatch[1]);
+      const mp = parseFloat(macroTagMatch[2]);
+      const mcarb = parseFloat(macroTagMatch[3]);
+      const mf = parseFloat(macroTagMatch[4]);
+
+      data.totals.cal += mc;
+      data.totals.protein += mp;
+      data.totals.carb += mcarb;
+      data.totals.fat += mf;
+      updateCoachStatsBar(data.totals);
+
+      logTag = `LOGGED: ${Math.round(mc)} kcal · ${Math.round(mp)}g protein · ${Math.round(mcarb)}g carbs · ${Math.round(mf)}g fat`;
+    }
+
+    appendCoachMessage('bot', cleanReply, logTag);
+    data.messages.push({ role: 'bot', text: cleanReply, logTag });
+    saveCoachData(data);
+
+  } catch (err) {
+    removeCoachLoading();
+    appendCoachMessage('bot', "Connection issue — please try again. (" + err.message + ")");
+  }
+
+  sendBtn.disabled = false;
+  sendBtn.textContent = 'Send';
+}
+
+</script>
+
+</body>
+</html>
